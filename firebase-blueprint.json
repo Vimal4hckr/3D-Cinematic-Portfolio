@@ -1,0 +1,105 @@
+{
+  "entities": {
+    "Review": {
+      "title": "Review",
+      "description": "A visitor, student, colleague, mentor, or collaborator testimonial pending moderation or published after admin approval.",
+      "type": "object",
+      "properties": {
+        "fullName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80,
+          "description": "Reviewer's full name (required)."
+        },
+        "profession": {
+          "type": "string",
+          "maxLength": 80,
+          "description": "Optional profession or designation."
+        },
+        "organization": {
+          "type": "string",
+          "maxLength": 100,
+          "description": "Optional organization or college name."
+        },
+        "rating": {
+          "type": "number",
+          "description": "Integer star rating from 1 to 5."
+        },
+        "comment": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 1000,
+          "description": "Written testimonial feedback (required)."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["pending", "approved", "rejected"],
+          "description": "Moderation lifecycle state. Publicly created documents must start as pending."
+        },
+        "fingerprint": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Deterministic duplicate-protection hash matching the document ID."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of initial review submission."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last admin moderation action."
+        },
+        "moderatedBy": {
+          "type": "string",
+          "maxLength": 128,
+          "description": "Admin user UID who approved or rejected the review."
+        }
+      },
+      "required": [
+        "fullName",
+        "rating",
+        "comment",
+        "status",
+        "fingerprint",
+        "createdAt"
+      ]
+    },
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Authorized moderator record keyed by Firebase Auth UID.",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "maxLength": 120,
+          "description": "Verified administrator email."
+        },
+        "role": {
+          "type": "string",
+          "enum": ["admin"],
+          "description": "Administrator role marker."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when admin entry was created."
+        }
+      },
+      "required": ["email", "role", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/reviews/{reviewId}": {
+      "schema": { "$ref": "#/entities/Review" },
+      "description": "Community reviews collection. Public can create pending reviews and list/get approved reviews; only verified admins can list pending/rejected reviews, moderate status, or delete."
+    },
+    "/admins/{adminId}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Trusted administrator access records."
+    }
+  }
+}

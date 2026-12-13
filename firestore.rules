@@ -1,0 +1,97 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 8 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isAdmin() {
+      return isSignedIn()
+        && request.auth.token.email_verified == true
+        && (
+          request.auth.token.email == 'vimalg454@gmail.com'
+          || exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+        );
+    }
+
+    function isValidReview(data) {
+      return data.keys().hasAll(['fullName', 'rating', 'comment', 'status', 'fingerprint', 'createdAt'])
+        && data.keys().hasOnly([
+          'fullName',
+          'profession',
+          'organization',
+          'rating',
+          'comment',
+          'status',
+          'fingerprint',
+          'createdAt',
+          'updatedAt',
+          'moderatedBy'
+        ])
+        && data.fullName is string
+        && data.fullName.size() >= 2
+        && data.fullName.size() <= 80
+        && (!('profession' in data) || (data.profession is string && data.profession.size() <= 80))
+        && (!('organization' in data) || (data.organization is string && data.organization.size() <= 100))
+        && data.rating is int
+        && data.rating >= 1
+        && data.rating <= 5
+        && data.comment is string
+        && data.comment.size() >= 10
+        && data.comment.size() <= 1000
+        && data.status in ['pending', 'approved', 'rejected']
+        && data.fingerprint is string
+        && data.fingerprint.size() >= 8
+        && data.fingerprint.size() <= 64
+        && data.fingerprint.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.createdAt is timestamp
+        && (!('updatedAt' in data) || data.updatedAt is timestamp)
+        && (!('moderatedBy' in data) || (data.moderatedBy is string && data.moderatedBy.size() <= 128));
+    }
+
+    // Community Reviews collection
+    match /reviews/{reviewId} {
+      allow get: if isValidId(reviewId) && (existing().status == 'approved' || isAdmin());
+      allow list: if existing().status == 'approved' || isAdmin();
+      allow create: if isValidId(reviewId)
+        && isValidReview(incoming())
+        && incoming().status == 'pending'
+        && incoming().fingerprint == reviewId
+        && incoming().createdAt == request.time
+        && !('updatedAt' in incoming())
+        && !('moderatedBy' in incoming());
+      allow update: if isValidId(reviewId)
+        && isAdmin()
+        && isValidReview(incoming())
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt', 'moderatedBy'])
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().moderatedBy == request.auth.uid;
+      allow delete: if isValidId(reviewId) && isAdmin();
+    }
+
+    // Trusted Admin records (managed out-of-band; immutable from client)
+    match /admins/{adminId} {
+      allow get: if isValidId(adminId) && isAdmin();
+      allow list: if isAdmin();
+      allow create, update, delete: if false;
+    }
+  }
+}
