@@ -171,7 +171,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onNavigate }) => {
           {/* Primary Standing Cutout */}
           <div className="hero-main-character relative z-10 w-[260px] sm:w-[320px] lg:w-[360px] aspect-[270/409]">
             <CharacterCutout
-              src={POSES.pockets}
+              src="/images/vimal-portrait.webp"
               alt="Vimal — Full Stack Developer and Technical Trainer"
               depthIntensity={22}
               floatAnimation
