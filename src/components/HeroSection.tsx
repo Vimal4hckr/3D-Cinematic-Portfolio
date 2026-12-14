@@ -142,32 +142,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onNavigate }) => {
         </div>
 
         {/* Right Column: Prominent Standing Character Cutout + Recessed Comic Depth Silhouettes */}
-        <div className="lg:col-span-5 relative flex items-center justify-center min-h-[380px] sm:min-h-[470px] lg:min-h-[560px] order-1 lg:order-2">
-          {/* Recessed comic panel background silhouettes */}
-          <div
-            aria-hidden="true"
-            className="hero-bg-silhouette hidden sm:block absolute -left-8 top-10 w-44 h-60 metal-panel p-2 -rotate-6 opacity-45 pointer-events-none overflow-hidden"
-          >
-            <img
-              src={POSES.crossed}
-              alt=""
-              referrerPolicy="no-referrer"
-              className="w-full h-full object-contain opacity-65 brightness-75"
-            />
-          </div>
-
-          <div
-            aria-hidden="true"
-            className="hero-bg-silhouette hidden sm:block absolute -right-4 bottom-8 w-44 h-56 metal-panel p-2 rotate-6 opacity-45 pointer-events-none overflow-hidden"
-          >
-            <img
-              src={POSES.side}
-              alt=""
-              referrerPolicy="no-referrer"
-              className="w-full h-full object-contain opacity-65 brightness-75"
-            />
-          </div>
-
+        
           {/* Primary Standing Cutout */}
           <div className="hero-main-character relative z-10 w-[260px] sm:w-[320px] lg:w-[360px] aspect-[270/409]">
             <CharacterCutout
