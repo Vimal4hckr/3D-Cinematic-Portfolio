@@ -501,37 +501,7 @@ export const UniverseCanvas: React.FC<UniverseCanvasProps> = ({
     });
 
     // =========================================================================
-    // CHAMBER 6: RESUME ARCHIVE & COMMUNITY EXHIBITION (z: -106 -> -138)
-    // =========================================================================
-    const archiveGroup = new THREE.Group();
-    scene.add(archiveGroup);
-
-    const archiveFrameA = createComicFrameAssembly(
-      3.4,
-      4.4,
-      darkTitaniumMat,
-      halftoneDarkMat,
-      cyanEmissiveMat,
-      disposables
-    );
-    archiveFrameA.position.set(-4.6, 0.4, -112);
-    archiveFrameA.rotation.set(0.05, 0.34, -0.02);
-    archiveGroup.add(archiveFrameA);
-    floatingFrames.push({ mesh: archiveFrameA, basePos: archiveFrameA.position.clone(), phase: 2.1 });
-
-    const archiveFrameB = createComicFrameAssembly(
-      3.2,
-      2.6,
-      darkTitaniumMat,
-      halftoneDarkMat,
-      brushedSilverMat,
-      disposables
-    );
-    archiveFrameB.position.set(4.5, 0.8, -126);
-    archiveFrameB.rotation.set(-0.04, -0.32, 0.03);
-    archiveGroup.add(archiveFrameB);
-    floatingFrames.push({ mesh: archiveFrameB, basePos: archiveFrameB.position.clone(), phase: 3.4 });
-
+    
     // =========================================================================
     // CHAMBER 7: CONTACT FINAL ARCHITECTURAL STAGE (z: -140 -> -158)
     // =========================================================================
